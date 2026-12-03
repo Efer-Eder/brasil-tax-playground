@@ -3,6 +3,7 @@
 import { RefreshCw } from "lucide-react";
 import { useEffect, useState } from "react";
 import { withBasePath } from "@/lib/base-path";
+import { pontoEvento } from "@/lib/ponto";
 import type { EngineId, EngineStatus } from "@/lib/tax-engine/types";
 
 const TITULO: Record<EngineId, string> = {
@@ -21,19 +22,29 @@ type PanelState = { kind: "carregando" } | { kind: "erro"; motivo: string } | { 
 export function EngineStatusPanel({ motor = "regime-regular" }: { motor?: EngineId }) {
   const [state, setState] = useState<PanelState>({ kind: "carregando" });
 
-  async function load(signal?: AbortSignal) {
+  async function load(signal?: AbortSignal, manual = false) {
     setState({ kind: "carregando" });
     try {
       const res = await fetch(withBasePath(`/api/engine/${motor}/status`), { cache: "no-store", signal });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      setState({ kind: "ok", status: (await res.json()) as EngineStatus });
+      const status = (await res.json()) as EngineStatus;
+      setState({ kind: "ok", status });
+      avisar(status, manual);
     } catch (error) {
       if (signal?.aborted) return;
-      setState({
-        kind: "erro",
-        motivo: error instanceof Error ? error.message : "falha desconhecida",
-      });
+      const motivo = error instanceof Error ? error.message : "falha desconhecida";
+      setState({ kind: "erro", motivo });
+      pontoEvento("erro", `${TITULO[motor]}`, `Não foi possível consultar o estado do motor (${motivo}). Tente verificar de novo em instantes.`);
     }
+  }
+
+  /** Na carga da página só os problemas viram aviso; "Verificar novamente" avisa também o que está bem. */
+  function avisar(status: EngineStatus, manual: boolean) {
+    if (status.state === "disponivel") {
+      if (manual) pontoEvento("sucesso", TITULO[motor], "Motor respondendo agora. Os números abaixo são os que ele informa.");
+      return;
+    }
+    pontoEvento(status.state === "indisponivel" ? "erro" : "info", TITULO[motor], status.motivo);
   }
 
   useEffect(() => {
@@ -45,13 +56,13 @@ export function EngineStatusPanel({ motor = "regime-regular" }: { motor?: Engine
   }, [motor]);
 
   return (
-    <div aria-labelledby={`engine-status-${motor}`} aria-live="polite" className="card overflow-hidden">
-      <div className="flex h-10 items-center justify-between gap-3 border-b border-line-subtle bg-[rgba(17,18,21,0.72)] px-4 font-mono text-[11px] text-fg-3">
+    <div aria-labelledby={`engine-status-${motor}`} aria-live="polite" className="card overflow-hidden" data-ponto={`Estado do ${TITULO[motor]}: mostra se o serviço oficial está respondendo e a versão que ele informa.`} data-ponto-title={TITULO[motor]}>
+      <div className="flex h-10 items-center justify-between gap-3 border-b border-line-subtle bg-surface-2 px-4 font-mono text-[11px] text-fg-3">
         <span id={`engine-status-${motor}`}>{TITULO[motor]}</span>
         <button
           type="button"
           aria-label={`Verificar novamente: ${TITULO[motor]}`}
-          onClick={() => void load()}
+          onClick={() => void load(undefined, true)}
           className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-fg-2 hover:bg-[var(--surface-hover)] hover:text-fg-1"
         >
           <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />

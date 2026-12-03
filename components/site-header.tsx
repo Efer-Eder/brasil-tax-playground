@@ -1,58 +1,90 @@
+/* eslint-disable @next/next/no-html-link-for-pages -- "/" e os caminhos de /projeto, /jogo e /api são de outros projetos do domínio, fora do basePath do app */
 import Link from "next/link";
+import { Menu } from "lucide-react";
 import { GithubIcon } from "@/components/icons";
 import { LINKS } from "@/lib/links";
 
-/** Cabeçalho no padrão do efer.online, com o aviso legal fixo logo abaixo. */
+/**
+ * Barra flutuante de vidro do Alumínio, com o aviso legal fixo logo abaixo.
+ * "efer.online" e "Todos os projetos" apontam para a raiz do domínio, fora do
+ * basePath do app.
+ */
 export function SiteHeader() {
   return (
-    <header className="sticky top-0 z-50">
-      <div className="h-14 border-b border-line bg-[rgba(11,12,14,0.8)] backdrop-blur-[8px]">
-        <div className="wrap flex h-full items-center justify-between gap-4">
-          <div className="flex min-w-0 items-center gap-3">
-            <a href={LINKS.site} className="inline-flex items-center gap-2.5 p-1 -ml-1 text-sm font-semibold tracking-[-0.01em]">
-              <span
-                aria-hidden="true"
-                className="relative grid h-6 w-6 place-items-center rounded-[7px] border border-line-strong bg-surface-2 pb-0.5 text-sm leading-none after:absolute after:right-[3px] after:bottom-[3px] after:h-1 after:w-1 after:rounded-[1px] after:bg-accent"
-              >
-                e
-              </span>
-              <span>
-                efer<span className="font-medium text-fg-3">.online</span>
-              </span>
-            </a>
-            <span className="text-fg-3" aria-hidden="true">
-              /
+    <>
+      <div className="nav-wrap">
+        <nav
+          className="nav glass glass--host"
+          aria-label="Principal"
+          data-ponto="Barra do projeto. Volta para o efer.online, abre o simulador ou pula para as seções da página."
+          data-ponto-title="Barra"
+          data-ponto-hint="Simulador é onde se testa o motor."
+        >
+          <span className="glass-bg" aria-hidden="true" />
+          <a className="brand" href="/" aria-label="efer.online, página inicial">
+            <span className="mark" aria-hidden="true" data-ponto-origin="">
+              e
             </span>
-            <Link href="/" className="truncate rounded-md px-1 text-sm font-medium text-fg-2 hover:text-fg-1">
-              brasil-tax-playground
-            </Link>
-          </div>
-          <nav aria-label="Principal" className="flex items-center gap-1">
-            <Link href="/simular" className="hidden rounded-md px-2.5 py-1.5 text-[13px] font-medium text-fg-2 hover:bg-[var(--surface-hover)] hover:text-fg-1 sm:inline-block">
-              Simulador
-            </Link>
-            <Link href="/#api" className="hidden rounded-md px-2.5 py-1.5 text-[13px] font-medium text-fg-2 hover:bg-[var(--surface-hover)] hover:text-fg-1 sm:inline-block">
-              API
-            </Link>
-            <a
-              href={LINKS.repo}
-              target="_blank"
-              rel="noopener"
-              aria-label="Código no GitHub"
-              className="ml-2 grid h-8 w-8 place-items-center rounded-md border border-line text-fg-2 hover:text-fg-1"
+            <span>
+              efer<span className="dim">.online</span>
+              <span className="sub"> / brasil-tax-playground</span>
+            </span>
+          </a>
+          <Link className="nav-link" href="/simular">
+            Simulador
+          </Link>
+          <Link className="nav-link" href="/#api">
+            API
+          </Link>
+          <Link className="nav-link" href="/#motores">
+            Motores
+          </Link>
+          <button className="btn btn-sm" type="button" data-ponto-open="faq">
+            Perguntas
+          </button>
+          <a className="btn btn-sm btn-icon" href={LINKS.repo} target="_blank" rel="noopener" aria-label="Código no GitHub">
+            <GithubIcon />
+          </a>
+          <div className="relative">
+            <button
+              className="btn btn-sm btn-icon"
+              type="button"
+              data-menu="menu-mais"
+              aria-haspopup="menu"
+              aria-expanded="false"
+              aria-label="Mais"
             >
-              <GithubIcon />
-            </a>
-          </nav>
-        </div>
+              <Menu aria-hidden="true" strokeWidth={1.75} />
+            </button>
+            <div className="menu glass glass--host menu-right" id="menu-mais" role="menu">
+              <span className="glass-bg" aria-hidden="true" />
+              <Link role="menuitem" href="/simular">
+                Simulador
+              </Link>
+              <Link role="menuitem" href="/#api">
+                API
+              </Link>
+              <Link role="menuitem" href="/#motores">
+                Motores oficiais
+              </Link>
+              <hr />
+              <a role="menuitem" href="/">
+                Todos os projetos
+              </a>
+            </div>
+          </div>
+        </nav>
       </div>
       <div
         role="note"
         aria-label="Aviso legal"
-        className="border-b border-[rgba(217,165,74,0.24)] bg-[#17140f] px-4 py-1.5 text-center font-mono text-xs leading-4 text-warn"
+        className="aviso glass"
+        data-ponto="Aviso fixo do projeto: esta ferramenta é independente e não oficial, e não substitui orientação contábil ou tributária."
+        data-ponto-title="Aviso legal"
+        data-ponto-mood="focus"
       >
         Ferramenta independente, não oficial e não substitui orientação contábil ou tributária
       </div>
-    </header>
+    </>
   );
 }

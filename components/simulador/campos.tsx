@@ -57,7 +57,7 @@ function Moldura({ props, id, children }: { props: BaseProps; id: string; childr
 }
 
 const classeCampo = (erro?: string) =>
-  `field h-9 px-2.5 text-[13px] ${erro ? "border-[rgba(224,100,106,0.6)]" : ""}`;
+  `field h-9 px-2.5 text-[13px] ${erro ? "border-[rgba(215,0,21,0.6)]" : ""}`;
 
 export function CampoTexto(
   props: BaseProps & {

@@ -3,6 +3,7 @@
 import { Code2, ListChecks } from "lucide-react";
 import { useEffect, useState } from "react";
 import { withBasePath } from "@/lib/base-path";
+import { pontoEvento } from "@/lib/ponto";
 import { EXEMPLOS } from "@/lib/simulation/exemplos";
 import { EXEMPLOS_SIMPLES } from "@/lib/simulation/exemplos-simples";
 import {
@@ -32,6 +33,23 @@ type Estado =
   | { kind: "falha-rede"; modo: Modo; motor: MotorCalculo; mensagem: string };
 
 const EXEMPLOS_DO_MOTOR = { "regime-regular": EXEMPLOS, "simples-nacional": EXEMPLOS_SIMPLES } as const;
+
+/** Conta ao Ponto o que o motor respondeu, com a mensagem que ele (ou a validação) devolveu. */
+function avisarPonto(resultado: SimulacaoResultado) {
+  if (resultado.ok) {
+    pontoEvento(
+      "sucesso",
+      "Motor respondeu",
+      resultado.warningDadosSimulados
+        ? "O motor oficial devolveu a resposta e avisou que os dados são simulados. Todos os valores da tela vêm dela."
+        : "O motor oficial devolveu a resposta. Todos os valores da tela vêm dela, sem conta feita por este app.",
+    );
+    return;
+  }
+  const { erro } = resultado;
+  const detalhe = erro.tipo === "validacao" && erro.problemas[0] ? ` (${erro.problemas[0].caminho}: ${erro.problemas[0].mensagem})` : "";
+  pontoEvento("erro", "O motor não aceitou", `${erro.mensagem}${detalhe}`);
+}
 
 /**
  * Página do simulador. Escolhido o motor, os dois modos usam a mesma função
@@ -66,6 +84,7 @@ export function Simulador() {
       });
       const resultado = (await res.json()) as SimulacaoResultado;
       setEstado({ kind: "resultado", modo: origem, motor: alvo, resultado, enviado: texto });
+      avisarPonto(resultado);
       if (resultado.ok) {
         setHistorico(
           adicionarAoHistorico({
@@ -82,11 +101,13 @@ export function Simulador() {
         );
       }
     } catch (error) {
+      const mensagem = error instanceof Error ? error.message : "falha desconhecida";
+      pontoEvento("erro", "Sem resposta do app", `Não foi possível falar com este app: ${mensagem}. Confira a conexão e tente de novo.`);
       setEstado({
         kind: "falha-rede",
         modo: origem,
         motor: alvo,
-        mensagem: error instanceof Error ? error.message : "falha desconhecida",
+        mensagem,
       });
     }
   }
@@ -144,7 +165,7 @@ export function Simulador() {
         <DanfsePainel />
       ) : (
         <>
-          <div role="tablist" aria-label="Modo de uso" className="inline-flex w-fit gap-1 rounded-lg border border-line bg-surface-1 p-1">
+          <div role="tablist" aria-label="Modo de uso" className="seg glass w-fit" data-ponto="Modo de uso: o guiado monta a operação em etapas; o desenvolvedor aceita o JSON direto. Os dois vão pelo mesmo caminho até o motor." data-ponto-title="Modo de uso" data-ponto-hint="Troque quando quiser; o texto do modo desenvolvedor é mantido.">
             {(
               [
                 ["guiado", "Guiado", ListChecks],
@@ -157,9 +178,6 @@ export function Simulador() {
                 type="button"
                 aria-selected={modo === id}
                 onClick={() => setModo(id)}
-                className={`inline-flex items-center gap-2 rounded-md px-3 py-1.5 text-[13px] font-medium ${
-                  modo === id ? "bg-surface-3 text-fg-1" : "text-fg-2 hover:bg-[var(--surface-hover)] hover:text-fg-1"
-                }`}
               >
                 <Icone className="h-4 w-4" aria-hidden="true" />
                 {rotulo}
@@ -244,7 +262,7 @@ export function Simulador() {
 /** Escolha do motor oficial. Só aparece como disponível o que está integrado e testado aqui. */
 function SeletorMotor({ motor, aoMudar }: { motor: EngineId; aoMudar: (m: EngineId) => void }) {
   return (
-    <fieldset>
+    <fieldset data-ponto="Escolha de motor: regime regular e Simples Nacional calculam; o gerador oficial transforma o XML de uma NFS-e em PDF." data-ponto-title="Motor oficial" data-ponto-hint="O motor escolhido é quem responde.">
       <legend className="mb-3 text-[13px] font-medium text-fg-2">Qual motor oficial vai responder?</legend>
       <div className="grid gap-3 sm:grid-cols-3" role="radiogroup" aria-label="Motor">
         {ENGINES.map((e) => {
@@ -258,12 +276,11 @@ function SeletorMotor({ motor, aoMudar }: { motor: EngineId; aoMudar: (m: Engine
               aria-checked={escolhido}
               disabled={!ativo}
               onClick={() => aoMudar(e.id)}
-              className={`rounded-md border p-4 text-left transition-colors ${
-                escolhido
-                  ? "border-accent bg-[var(--accent-subtle)]"
-                  : ativo
-                    ? "border-line hover:border-line-strong hover:bg-[var(--surface-hover)]"
-                    : "border-line-subtle opacity-60"
+              data-ponto={`${e.nome}: ${e.descricao}`}
+              data-ponto-title={e.nome.replace("Calculadora RTC · ", "")}
+              data-ponto-hint={ativo ? "Clique para usar este motor." : "Ainda não integrado."}
+              className={`glass rounded-[22px] border-2 p-4 text-left ${
+                escolhido ? "border-accent" : ativo ? "border-transparent" : "border-transparent opacity-60"
               }`}
             >
               <span className="flex items-center justify-between gap-2">
@@ -281,5 +298,5 @@ function SeletorMotor({ motor, aoMudar }: { motor: EngineId; aoMudar: (m: Engine
 }
 
 function Vazio({ children }: { children: React.ReactNode }) {
-  return <div className="card border-dashed border-line-strong bg-transparent p-6 text-[13px] leading-5 text-fg-3">{children}</div>;
+  return <div className="card border border-dashed border-line-strong bg-transparent p-6 text-[13px] leading-5 text-fg-3">{children}</div>;
 }

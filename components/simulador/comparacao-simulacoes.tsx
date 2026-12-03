@@ -36,7 +36,7 @@ export function ComparacaoSimulacoes({
 
   return (
     <section aria-labelledby="comparacao-t" className="card overflow-hidden">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line-subtle bg-[rgba(17,18,21,0.72)] px-4 py-2.5">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line-subtle bg-surface-2 px-4 py-2.5">
         <h2 id="comparacao-t" className="inline-flex items-center gap-2 text-sm font-semibold">
           <GitCompareArrows className="h-4 w-4 text-accent-text" aria-hidden="true" />
           Comparação de duas simulações

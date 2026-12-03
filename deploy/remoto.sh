@@ -15,6 +15,12 @@ echo "== release $TS"
 mkdir -p "$REL"
 tar -xzf "$PACOTE" -C "$REL"
 rm -f "$PACOTE"
+for par in engine/api-regime-geral.jar engine/calculadora-pro.db engine-simples/api-simples-nacional.jar engine-simples/calculadora-pro.db; do
+  if [ ! -f "$REL/$par" ]; then
+    [ -f "$BASE/current/$par" ] || { echo "ERRO: $par ausente no pacote e na release atual"; exit 1; }
+    cp -a "$BASE/current/$par" "$REL/$par"
+  fi
+done
 ln -sfn "$REL" "$BASE/current"
 
 cd "$BASE/current"

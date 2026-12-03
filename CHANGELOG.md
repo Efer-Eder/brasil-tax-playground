@@ -4,6 +4,10 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); 
 
 ## [Não lançado]
 
+### Alterado
+
+- Visual do app refeito no design Alumínio de efer.online (claro, vidro líquido, uma faixa escura), com o rodapé padrão e o Ponto (mascote) carregado de `/ponto.js`, na raiz do domínio.
+
 ### Adicionado
 
 - Comparação de duas simulações do histórico, campo a campo, com os valores como o motor devolveu (no ar desde 2026-11-26).

@@ -1,5 +1,6 @@
 "use client";
 
+import { pontoEvento } from "@/lib/ponto";
 import { ArrowLeft, ArrowRight, Code2, Play, Plus, Trash2 } from "lucide-react";
 import { useMemo, useState } from "react";
 import {
@@ -46,6 +47,8 @@ export function FormularioGuiado({ enviando, aoSimular, aoAbrirNoModoDev, result
     const daEtapa = (p: ProblemaCampo) => (etapa === 1 ? !p.caminho.startsWith("itens") : p.caminho.startsWith("itens"));
     if ((etapa === 1 || etapa === 2) && problemas.some(daEtapa)) {
       setMostrarErros((m) => ({ ...m, [etapa]: true }));
+      const primeiro = problemas.find(daEtapa);
+      if (primeiro) pontoEvento("erro", "Falta preencher", primeiro.mensagem);
       return;
     }
     setEtapa((e) => Math.min(4, e + 1) as Etapa);
@@ -54,6 +57,7 @@ export function FormularioGuiado({ enviando, aoSimular, aoAbrirNoModoDev, result
   function simular() {
     if (problemas.length) {
       setMostrarErros({ 1: true, 2: true });
+      pontoEvento("erro", "Falta preencher", problemas[0].mensagem);
       return;
     }
     aoSimular(texto);

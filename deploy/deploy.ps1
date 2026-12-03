@@ -24,6 +24,10 @@
     docker build -t brasil-tax-playground-danfse:1.0.0 <clone>
     docker save brasil-tax-playground-danfse:1.0.0 -o danfse-1.0.0.tar
 
+.PARAMETER SoApp
+  Publica só o app. Os JARs, bancos e a imagem do DANFSe da release atual na
+  VPS são reaproveitados; EngineDir, SimplesDir e DanfseImage não são usados.
+
 .PARAMETER Nginx
   Também instala/atualiza a configuração do Nginx (com backup e nginx -t).
 
@@ -31,14 +35,15 @@
   .\deploy\deploy.ps1 -Vps root@<ip-da-vps> -Key $env:USERPROFILE\.ssh\<chave> -EngineDir C:\src\calculadora-rtc-regime-regular -SimplesDir C:\src\calculadora-rtc-simples-nacional -DanfseImage C:\src\danfse-1.0.0.tar -Nginx
 #>
 param(
-  [Parameter(Mandatory = $true)] [string] $EngineDir,
-  [Parameter(Mandatory = $true)] [string] $SimplesDir,
-  [Parameter(Mandatory = $true)] [string] $DanfseImage,
+  [string] $EngineDir,
+  [string] $SimplesDir,
+  [string] $DanfseImage,
   # Destino SSH, ex.: root@<ip-da-vps>. Sem valor padrão de propósito.
   [Parameter(Mandatory = $true)] [string] $Vps,
   [Parameter(Mandatory = $true)] [string] $Key,
   [string] $KnownHosts = "$env:USERPROFILE\.ssh\known_hosts",
-  [switch] $Nginx
+  [switch] $Nginx,
+  [switch] $SoApp
 )
 $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $PSScriptRoot
@@ -46,7 +51,10 @@ $jar = Join-Path $EngineDir "target\api-regime-geral.jar"
 $db = Join-Path $EngineDir "calculadora\db\calculadora-pro.db"
 $jarSimples = Join-Path $SimplesDir "target\api-simples-nacional.jar"
 $dbSimples = Join-Path $SimplesDir "calculadora\db\calculadora-pro.db"
-foreach ($f in @($jar, $db, $jarSimples, $dbSimples, $DanfseImage)) { if (-not (Test-Path $f)) { throw "Arquivo do motor não encontrado: $f" } }
+if (-not $SoApp) {
+  foreach ($d in @($EngineDir, $SimplesDir, $DanfseImage)) { if ([string]::IsNullOrWhiteSpace($d)) { throw "Informe -EngineDir, -SimplesDir e -DanfseImage, ou use -SoApp." } }
+  foreach ($f in @($jar, $db, $jarSimples, $dbSimples, $DanfseImage)) { if (-not (Test-Path $f)) { throw "Arquivo do motor não encontrado: $f" } }
+}
 
 $ssh = @("-i", $Key, "-o", "IdentitiesOnly=yes", "-o", "UserKnownHostsFile=$KnownHosts", "-o", "StrictHostKeyChecking=yes")
 
@@ -82,11 +90,13 @@ Copy-Item "$root\.next\static" "$stage\app\standalone\.next\static" -Recurse
 if (Test-Path "$root\public") { Copy-Item "$root\public" "$stage\app\standalone\public" -Recurse }
 # Binário nativo do Windows não serve no Linux e não é usado (images.unoptimized).
 Remove-Item "$stage\app\standalone\node_modules\@img\sharp-win32-x64" -Recurse -Force -ErrorAction SilentlyContinue
-Copy-Item $jar "$stage\engine\api-regime-geral.jar"
-Copy-Item $db "$stage\engine\calculadora-pro.db"
-Copy-Item $jarSimples "$stage\engine-simples\api-simples-nacional.jar"
-Copy-Item $dbSimples "$stage\engine-simples\calculadora-pro.db"
-Copy-Item $DanfseImage "$stage\danfse\imagem.tar"
+if (-not $SoApp) {
+  Copy-Item $jar "$stage\engine\api-regime-geral.jar"
+  Copy-Item $db "$stage\engine\calculadora-pro.db"
+  Copy-Item $jarSimples "$stage\engine-simples\api-simples-nacional.jar"
+  Copy-Item $dbSimples "$stage\engine-simples\calculadora-pro.db"
+  Copy-Item $DanfseImage "$stage\danfse\imagem.tar"
+}
 
 $pacote = Join-Path ([IO.Path]::GetTempPath()) "brasil-tax-playground.tgz"
 Invoke-Native { tar -czf $pacote -C $stage . } "tar falhou"

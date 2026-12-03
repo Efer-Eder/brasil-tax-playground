@@ -28,7 +28,7 @@ export function HistoricoPainel({
 }: Props) {
   return (
     <section aria-labelledby="historico-t" className="card overflow-hidden">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line-subtle bg-[rgba(17,18,21,0.72)] px-4 py-2.5">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line-subtle bg-surface-2 px-4 py-2.5">
         <h2 id="historico-t" className="inline-flex items-center gap-2 font-mono text-xs text-fg-3">
           <History className="h-3.5 w-3.5" aria-hidden="true" />
           histórico neste navegador ({registros.length})

@@ -182,6 +182,8 @@ A imagem do DANFSe sai do clone do gerador na tag 1.0.0: `docker build -t brasil
 
 Sem `-Nginx`, só app e motor são atualizados. O script gera o build standalone com `NEXT_BASE_PATH=/projeto/brasil-tax-playground`, empacota tudo, envia, roda `docker compose build/up`, espera o status `disponivel` dos três serviços e, com `-Nginx`, instala as configs com backup e `nginx -t` (restaura sozinho se falhar).
 
+Para atualizar só o app (página, simulador, estilo), sem os arquivos dos motores na máquina, use `-SoApp` no lugar de `-EngineDir`, `-SimplesDir` e `-DanfseImage`: o `remoto.sh` copia os JARs e bancos da release atual da VPS para a nova, e a imagem do DANFSe já carregada continua sendo usada.
+
 Ao trocar a versão do motor: regravar as fixtures (`npm run fixtures:gravar`) e atualizar `upstreamReferencia` e a tag da imagem no Compose.
 
 ## Como reverter
