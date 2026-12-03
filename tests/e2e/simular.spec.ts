@@ -53,7 +53,7 @@ test("modo guiado: monta a operação com listas do motor e mostra o resultado d
 
   // Etapa 1: sem data, não avança e explica.
   await page.getByRole("button", { name: "Próximo" }).click();
-  await expect(page.getByText("Informe a data do fato gerador")).toBeVisible();
+  await expect(page.getByText("Informe a data do fato gerador", { exact: true })).toBeVisible();
 
   await page.getByLabel("Data do fato gerador").fill("2026-06-01");
   await page.getByLabel("UF", { exact: true }).selectOption("RS");

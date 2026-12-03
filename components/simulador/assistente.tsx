@@ -14,7 +14,7 @@ export function Passos({
   irPara: (e: number) => void;
 }) {
   return (
-    <ol className="flex border-b border-line-subtle bg-[rgba(17,18,21,0.72)]" aria-label="Etapas">
+    <ol className="flex border-b border-line-subtle bg-surface-2" aria-label="Etapas">
       {etapas.map((nome, i) => {
         const n = i + 1;
         const atual = n === etapa;
@@ -76,7 +76,7 @@ export function Revisao({
         Este é exatamente o JSON que vai para o motor. A conferência abaixo segue o contrato dele; quem decide é o motor.
       </Titulo>
       {problemas.length ? (
-        <div className="mb-4 rounded-md border border-[rgba(224,100,106,0.24)] bg-[var(--danger-subtle)] p-4 text-[13px]" role="alert">
+        <div className="mb-4 rounded-md border border-[rgba(215,0,21,0.24)] bg-[var(--danger-subtle)] p-4 text-[13px]" role="alert">
           <p className="font-medium">Faltam ajustes antes de enviar:</p>
           <ul className="mt-2 flex flex-col gap-1">
             {problemas.map((p) => (

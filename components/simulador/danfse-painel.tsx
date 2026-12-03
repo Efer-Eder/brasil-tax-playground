@@ -2,6 +2,7 @@
 
 import { Download, FileText, FileUp, Play } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { pontoEvento } from "@/lib/ponto";
 import { withBasePath } from "@/lib/base-path";
 import { XML_NFSE_EXEMPLO } from "@/lib/danfse/exemplo";
 import { SITUACOES_DANFSE } from "@/lib/tax-engine/adapters/danfse";
@@ -58,17 +59,22 @@ export function DanfsePainel() {
       if (res.ok && res.headers.get("content-type")?.includes("application/pdf")) {
         const blob = await res.blob();
         setEstado({ kind: "pdf", url: URL.createObjectURL(blob), bytes: blob.size, geradoEm: new Date().toISOString() });
+        pontoEvento("sucesso", "DANFSe gerado", "O gerador oficial devolveu o PDF. Ele só desenha o que está no XML; não calcula tributo.");
         return;
       }
       const corpo = (await res.json().catch(() => null)) as { erro?: { mensagem?: string; corpo?: unknown } } | null;
+      const mensagem = corpo?.erro?.mensagem ?? "Resposta inesperada.";
       setEstado({
         kind: "erro",
         titulo: `O gerador não devolveu o PDF (HTTP ${res.status})`,
-        mensagem: corpo?.erro?.mensagem ?? "Resposta inesperada.",
+        mensagem,
         corpo: corpo?.erro?.corpo,
       });
+      pontoEvento("erro", "O gerador recusou o XML", mensagem);
     } catch (e) {
-      setEstado({ kind: "erro", titulo: "Não foi possível falar com este app", mensagem: e instanceof Error ? e.message : "falha" });
+      const mensagem = e instanceof Error ? e.message : "falha";
+      setEstado({ kind: "erro", titulo: "Não foi possível falar com este app", mensagem });
+      pontoEvento("erro", "Sem resposta do app", `Não foi possível falar com este app: ${mensagem}.`);
     }
   }
 
@@ -134,12 +140,12 @@ export function DanfsePainel() {
 
       <section aria-live="polite" aria-label="DANFSe gerado" className="flex min-w-0 flex-col gap-3">
         {estado.kind === "ocioso" && (
-          <div className="card border-dashed border-line-strong bg-transparent p-6 text-[13px] leading-5 text-fg-3">
+          <div className="card border border-dashed border-line-strong bg-transparent p-6 text-[13px] leading-5 text-fg-3">
             O PDF aparece aqui, exatamente como o gerador oficial devolveu.
           </div>
         )}
         {estado.kind === "enviando" && (
-          <div className="card border-dashed border-line-strong bg-transparent p-6 text-[13px] text-fg-3">Aguardando o gerador…</div>
+          <div className="card border border-dashed border-line-strong bg-transparent p-6 text-[13px] text-fg-3">Aguardando o gerador…</div>
         )}
         {estado.kind === "erro" && (
           <>
@@ -154,7 +160,7 @@ export function DanfsePainel() {
         )}
         {estado.kind === "pdf" && (
           <div className="card overflow-hidden">
-            <div className="flex flex-wrap items-center gap-2 border-b border-line-subtle bg-[rgba(17,18,21,0.72)] p-3">
+            <div className="flex flex-wrap items-center gap-2 border-b border-line-subtle bg-surface-2 p-3">
               <span className="badge ok">PDF gerado</span>
               <span className="font-mono text-xs text-fg-3">{(estado.bytes / 1024).toFixed(1)} KB</span>
               <a href={estado.url} download={`danfse-${estado.geradoEm.replace(/[:.]/g, "-")}.pdf`} className="btn btn-secondary btn-sm ml-auto">

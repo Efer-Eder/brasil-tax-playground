@@ -3,6 +3,7 @@
 import { Braces, Check, ClipboardCopy, FileUp, Play, ShieldCheck } from "lucide-react";
 import { useRef, useState } from "react";
 import { EXEMPLOS, type ExemploOperacao } from "@/lib/simulation/exemplos";
+import { pontoEvento } from "@/lib/ponto";
 import { validarPayload, type ProblemaCampo } from "@/lib/simulation/guiado";
 import type { MotorCalculo } from "@/lib/simulation/regime-regular";
 
@@ -80,6 +81,9 @@ export function EditorDesenvolvedor({ motor, exemplos = EXEMPLOS, texto, aoMudar
     const c = conferir(texto, motor);
     setConferencia(c);
     if (c.kind === "ok") aoSimular(texto);
+    else if (c.kind === "json-invalido") pontoEvento("erro", "JSON inválido", c.mensagem);
+    else if (c.kind === "problemas" && c.problemas[0])
+      pontoEvento("erro", "Operação com problemas", `${c.problemas[0].caminho}: ${c.problemas[0].mensagem}`);
   }
 
   const exemploAtual = exemplos.find((e) => e.id === exemploId);
@@ -208,7 +212,7 @@ function ConferenciaVisual({
     );
   }
   return (
-    <div role="alert" className="rounded-md border border-[rgba(224,100,106,0.24)] bg-[var(--danger-subtle)] p-4 text-[13px]">
+    <div role="alert" className="rounded-md border border-[rgba(215,0,21,0.24)] bg-[var(--danger-subtle)] p-4 text-[13px]">
       {c.kind === "json-invalido" ? (
         <p>
           <span className="font-medium">JSON inválido:</span> <span className="text-fg-2">{c.mensagem}</span>

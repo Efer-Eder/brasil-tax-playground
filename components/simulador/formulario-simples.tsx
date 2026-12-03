@@ -1,5 +1,6 @@
 "use client";
 
+import { pontoEvento } from "@/lib/ponto";
 import { ArrowLeft, ArrowRight, Code2, Play, Plus, Trash2 } from "lucide-react";
 import { useMemo, useState } from "react";
 import {
@@ -74,6 +75,8 @@ export function FormularioSimples({ enviando, aoSimular, aoAbrirNoModoDev, resul
   function avancar() {
     if (etapa <= 3 && problemas.some((p: ProblemaCampo) => etapaDoCampo(p.caminho) === etapa)) {
       setMostrarErros((m) => ({ ...m, [etapa]: true }));
+      const primeiro = problemas.find((p: ProblemaCampo) => etapaDoCampo(p.caminho) === etapa);
+      if (primeiro) pontoEvento("erro", "Falta preencher", primeiro.mensagem);
       return;
     }
     setEtapa((e) => Math.min(5, e + 1) as Etapa);
@@ -82,6 +85,7 @@ export function FormularioSimples({ enviando, aoSimular, aoAbrirNoModoDev, resul
   function simular() {
     if (problemas.length) {
       setMostrarErros({ 1: true, 2: true, 3: true });
+      pontoEvento("erro", "Falta preencher", problemas[0].mensagem);
       return;
     }
     aoSimular(texto);

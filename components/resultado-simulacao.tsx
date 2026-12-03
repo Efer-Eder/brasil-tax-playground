@@ -2,6 +2,7 @@
 
 import { Check, ClipboardCopy, Download, FileSpreadsheet, TriangleAlert } from "lucide-react";
 import { useState } from "react";
+import { pontoEvento } from "@/lib/ponto";
 import { respostaParaCsv } from "@/lib/simulation/csv";
 import { extrairMemoriaCalculo } from "@/lib/simulation/memoria";
 import { rotuloSaida } from "@/lib/tax-engine/contrato";
@@ -192,7 +193,7 @@ function ItemResultado({ objeto, motor }: { objeto: { nObj: number; estadoItem: 
       {erros.length > 0 && (
         <ul className="mt-4 flex flex-col gap-2 text-[13px]">
           {erros.map((erro, i) => (
-            <li key={i} className="rounded-md border border-[rgba(224,100,106,0.24)] bg-[var(--danger-subtle)] p-3">
+            <li key={i} className="rounded-md border border-[rgba(215,0,21,0.24)] bg-[var(--danger-subtle)] p-3">
               <p className="font-medium">
                 <span className="font-mono">{String(erro.code ?? "")}</span>
                 {erro.title ? `: ${String(erro.title)}` : ""}
@@ -290,6 +291,7 @@ function Inspetor({ motor, requisicao, resposta, exportar }: { motor: MotorCalcu
   const [copiado, setCopiado] = useState(false);
 
   function baixar(conteudo: string, tipo: string, extensao: string) {
+    pontoEvento("sucesso", "Download iniciado", `O arquivo .${extensao} foi gerado com a resposta do motor.`);
     const blob = new Blob([conteudo], { type: tipo });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
@@ -301,7 +303,8 @@ function Inspetor({ motor, requisicao, resposta, exportar }: { motor: MotorCalcu
 
   return (
     <div className="card overflow-hidden">
-      <div className="flex flex-wrap items-center gap-1 border-b border-line-subtle bg-[rgba(17,18,21,0.72)] p-2" role="tablist">
+      <div className="flex flex-wrap items-center gap-2 border-b border-line-subtle bg-surface-2 p-2">
+        <div className="seg glass" role="tablist">
         {(["resposta", "requisicao"] as const).map((id) => (
           <button
             key={id}
@@ -309,11 +312,11 @@ function Inspetor({ motor, requisicao, resposta, exportar }: { motor: MotorCalcu
             type="button"
             aria-selected={aba === id}
             onClick={() => setAba(id)}
-            className={`rounded-md px-3 py-1.5 text-[13px] font-medium ${aba === id ? "bg-surface-3 text-fg-1" : "text-fg-2 hover:bg-[var(--surface-hover)] hover:text-fg-1"}`}
           >
             {id === "resposta" ? "Resposta do motor" : "Requisição enviada"}
           </button>
         ))}
+        </div>
         <div className="ml-auto flex flex-wrap gap-1">
           <button
             type="button"
@@ -321,6 +324,7 @@ function Inspetor({ motor, requisicao, resposta, exportar }: { motor: MotorCalcu
             onClick={() => {
               void navigator.clipboard?.writeText(formatar(aba === "resposta" ? resposta : requisicao)).then(() => {
                 setCopiado(true);
+                pontoEvento("sucesso", "Copiado", "O texto está na área de transferência.");
                 setTimeout(() => setCopiado(false), 1500);
               });
             }}
@@ -351,7 +355,7 @@ function Json({ valor }: { valor: unknown }) {
 
 export function Alerta({ titulo, children }: { titulo: string; children: React.ReactNode }) {
   return (
-    <div role="alert" className="card flex gap-3 border-[rgba(224,100,106,0.24)] bg-[#1a1213] p-5 text-[13px] leading-5">
+    <div role="alert" className="card flex gap-3 border border-[rgba(215,0,21,0.24)] bg-[#fff5f5] p-5 text-[13px] leading-5">
       <TriangleAlert className="mt-0.5 h-4 w-4 flex-none text-bad" aria-hidden="true" />
       <div>
         <p className="font-semibold text-fg-1">{titulo}</p>

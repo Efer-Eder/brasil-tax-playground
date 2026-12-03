@@ -44,7 +44,7 @@ export function GithubCard({ repoUrl }: { repoUrl: string }) {
 
   return (
     <div className="card overflow-hidden" aria-live="polite">
-      <div className="flex h-10 items-center justify-between gap-3 border-b border-line-subtle bg-[rgba(17,18,21,0.72)] px-4 font-mono text-[11px] text-fg-3">
+      <div className="flex h-10 items-center justify-between gap-3 border-b border-line-subtle bg-surface-2 px-4 font-mono text-[11px] text-fg-3">
         <span className="inline-flex min-w-0 items-center gap-2">
           <GithubIcon size={12} />
           <span className="truncate">{repoUrl.replace("https://", "")}</span>
