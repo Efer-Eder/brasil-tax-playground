@@ -30,7 +30,7 @@ export function PontoPergunta() {
       <p>Ele responde sobre qualquer projeto do site.</p>
       <input
         className="field glass"
-        placeholder="Ex.: a API do CEP é grátis?"
+        placeholder="Ex.: a API é grátis?"
         aria-label="Pergunta para o Ponto"
         value={texto}
         onChange={(e) => setTexto(e.target.value)}
