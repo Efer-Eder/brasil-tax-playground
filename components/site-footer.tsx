@@ -1,6 +1,5 @@
 /* eslint-disable @next/next/no-html-link-for-pages -- "/" e os caminhos de /projeto, /jogo e /api são de outros projetos do domínio, fora do basePath do app */
 import { PontoPergunta } from "@/components/ponto-pergunta";
-import { LINKS } from "@/lib/links";
 
 /**
  * Rodapé padrão de efer.online (modelo C, cartão de vidro). O span
@@ -78,7 +77,7 @@ export function SiteFooter() {
         <div className="fc-base">
           <span className="ft-legal">© 2026 Efer Eder · MIT · motor oficial da Receita Federal do Brasil (MIT), sem vínculo com o órgão</span>
           <span className="ft-legal">
-            <a href="/">Todos os projetos</a> · <a href={LINKS.repo}>github.com/Efer-Eder/brasil-tax-playground</a> · <a href="#conteudo">Voltar ao topo</a>
+            <a href="https://github.com/Efer-Eder">github.com/Efer-Eder</a> · <a href="#conteudo">Voltar ao topo</a>
           </span>
         </div>
       </div>
