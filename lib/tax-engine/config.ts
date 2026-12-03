@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "@/lib/zod";
 
 /** Timeout padrão das chamadas ao motor, em milissegundos. */
 export const DEFAULT_TIMEOUT_MS = 10_000;

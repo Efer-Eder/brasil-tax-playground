@@ -1,5 +1,5 @@
 import { chamarMotor, chamarMotorJson, type HttpClientOptions } from "../http";
-import { z } from "zod";
+import { z } from "@/lib/zod";
 import type { EngineDescriptor } from "../types";
 
 /**
