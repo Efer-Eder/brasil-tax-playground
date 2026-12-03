@@ -47,12 +47,12 @@ param(
 )
 $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $PSScriptRoot
-$jar = Join-Path $EngineDir "target\api-regime-geral.jar"
-$db = Join-Path $EngineDir "calculadora\db\calculadora-pro.db"
-$jarSimples = Join-Path $SimplesDir "target\api-simples-nacional.jar"
-$dbSimples = Join-Path $SimplesDir "calculadora\db\calculadora-pro.db"
 if (-not $SoApp) {
   foreach ($d in @($EngineDir, $SimplesDir, $DanfseImage)) { if ([string]::IsNullOrWhiteSpace($d)) { throw "Informe -EngineDir, -SimplesDir e -DanfseImage, ou use -SoApp." } }
+  $jar = Join-Path $EngineDir "target\api-regime-geral.jar"
+  $db = Join-Path $EngineDir "calculadora\db\calculadora-pro.db"
+  $jarSimples = Join-Path $SimplesDir "target\api-simples-nacional.jar"
+  $dbSimples = Join-Path $SimplesDir "calculadora\db\calculadora-pro.db"
   foreach ($f in @($jar, $db, $jarSimples, $dbSimples, $DanfseImage)) { if (-not (Test-Path $f)) { throw "Arquivo do motor não encontrado: $f" } }
 }
 
