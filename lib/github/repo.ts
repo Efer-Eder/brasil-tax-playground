@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "@/lib/zod";
 
 /**
  * Resumo do repositório no GitHub para o card da página do projeto.

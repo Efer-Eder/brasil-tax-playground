@@ -6,7 +6,7 @@
  * quanto tempo, e o tamanho de uma operação. Todos vêm de variáveis de
  * ambiente; sem elas, o comportamento local é o de antes (sem teto de itens).
  */
-import { z } from "zod";
+import { z } from "@/lib/zod";
 
 const inteiro = (min: number, max: number) => z.coerce.number().int().min(min).max(max);
 
