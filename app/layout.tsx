@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { connection } from "next/server";
 import { headers } from "next/headers";
-import Script from "next/script";
 import { Inter } from "next/font/google";
 import { Aluminio } from "@/components/aluminio";
 import { SiteFooter } from "@/components/site-footer";
@@ -64,7 +63,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         <SiteFooter />
         <template id="ponto-faq" dangerouslySetInnerHTML={{ __html: faqHtml }} />
         {/* O Ponto é servido pelo hub, na raiz do domínio (fora do basePath do app). */}
-        <Script src="/ponto.js?v=11" data-companion="" nonce={nonce} strategy="afterInteractive" />
+        <script src="/ponto.js?v=11" data-companion="" nonce={nonce} defer />
       </body>
     </html>
   );

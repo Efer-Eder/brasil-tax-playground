@@ -21,8 +21,14 @@ export function SiteHeader() {
           data-ponto-hint="Simulador é onde se testa o motor."
         >
           <span className="glass-bg" aria-hidden="true" />
-          <a className="brand" href="/">
-            efer<b>.</b>online<span className="sub"> / brasil-tax-playground</span>
+          <a className="brand" href="/" aria-label="efer.online, página inicial">
+            <span className="mark" aria-hidden="true" data-ponto-origin="">
+              e
+            </span>
+            <span>
+              efer<span className="dim">.online</span>
+              <span className="sub"> / brasil-tax-playground</span>
+            </span>
           </a>
           <Link className="nav-link" href="/simular">
             Simulador
