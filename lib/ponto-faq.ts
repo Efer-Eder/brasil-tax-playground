@@ -10,6 +10,30 @@ export const PONTO_FAQ: { pergunta: string; palavras: string; resposta: string }
       "É uma interface e uma API pública na frente dos motores open source que a Receita Federal publicou no GitHub para a Reforma Tributária do Consumo (CBS, IBS e Imposto Seletivo). Serve para estudar e testar como o motor se comporta sem montar o ambiente.",
   },
   {
+    pergunta: "Quanto tempo demora uma simulação?",
+    palavras: "quanto tempo demora demorado lento rapido velocidade latencia tempo de resposta",
+    resposta:
+      "Costuma ser rápido: na instância pública, o Efer mediu cerca de 60 ms (mediana) no Simples Nacional com o motor aquecido e cerca de 1 s por PDF no gerador de DANFSe. Logo depois de o motor reiniciar, as primeiras chamadas podem demorar mais. Esses números são medições dele, não promessa.",
+  },
+  {
+    pergunta: "Qual é a alíquota?",
+    palavras: "aliquota aliquotas quanto de imposto percentual valor do tributo",
+    resposta:
+      "Eu não dou número de alíquota. Quem calcula é o motor oficial da Receita Federal; o app só envia a operação e mostra a resposta dele. Para ver um valor, abra o Simulador e use o motor.",
+  },
+  {
+    pergunta: "Emite nota fiscal?",
+    palavras: "emite emitir emissao nota fiscal nfse nfs-e nf-e nfe",
+    resposta:
+      "Não. Esta ferramenta não emite nota fiscal de verdade nem envia nada à prefeitura ou à Receita. O gerador de DANFSe só desenha o PDF a partir do XML de uma NFS-e que você informa, e os exemplos são fictícios.",
+  },
+  {
+    pergunta: "Qual é a versão dos motores?",
+    palavras: "versao versoes qual a versao release atualizada atualizado",
+    resposta:
+      "Pela API de estado no ar: regime regular 1.7.2, Simples Nacional 1.0.2 e gerador de DANFSe 1.0.0. O painel de estado na página inicial mostra a versão que cada serviço informa agora.",
+  },
+  {
     pergunta: "Esta ferramenta calcula tributo?",
     palavras: "calcula calculo tributo conta aliquota numero",
     resposta:
@@ -40,7 +64,7 @@ export const PONTO_FAQ: { pergunta: string; palavras: string; resposta: string }
   },
   {
     pergunta: "Quais motores estão integrados?",
-    palavras: "motores versoes regime regular simples nacional danfse",
+    palavras: "motores integrados regime regular simples nacional danfse",
     resposta:
       "Regime regular (versão 1.7.2), Simples Nacional (1.0.2) e o gerador de DANFSe (1.0.0), todos repositórios da Receita Federal, sem modificações.",
   },
@@ -76,7 +100,7 @@ export const PONTO_FAQ: { pergunta: string; palavras: string; resposta: string }
     pergunta: "Quem fez?",
     palavras: "quem fez autor mantenedor receita federal vinculo",
     resposta:
-      "Efer Eder. É um projeto independente, sem vínculo com a Receita Federal; o motor oficial tem licença e mantenedores próprios.",
+      "O Efer Eder. É um projeto independente, sem vínculo com a Receita Federal; o motor oficial tem licença e mantenedores próprios.",
   },
   {
     pergunta: "Posso usar isto no lugar de um contador?",
