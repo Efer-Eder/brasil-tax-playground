@@ -24,7 +24,7 @@ export function SiteFooter() {
           </div>
           <div className="fc-status">
             <span className="chip glass">
-              <span className="dot" />9 projetos no ar
+              <span className="dot" />10 projetos no ar
             </span>
             <span className="chip glass">
               <span className="dot" />5 open source
