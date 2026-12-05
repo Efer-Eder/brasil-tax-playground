@@ -63,7 +63,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         <SiteFooter />
         <template id="ponto-faq" dangerouslySetInnerHTML={{ __html: faqHtml }} />
         {/* O Ponto é servido pelo hub, na raiz do domínio (fora do basePath do app). */}
-        <script src="/ponto.js?v=14" data-companion="" nonce={nonce} defer />
+        <script src="/ponto.js?v=15" data-companion="" nonce={nonce} defer />
       </body>
     </html>
   );
