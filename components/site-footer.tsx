@@ -20,7 +20,7 @@ export function SiteFooter() {
             <h3>
               efer<span className="marca-dot">.</span>online
             </h3>
-            <p>Projetos open source, jogos e ferramentas, feitos e mantidos por Efer Eder.</p>
+            <p>Projetos open source, jogos e ferramentas que eu faço e mantenho.</p>
           </div>
           <div className="fc-status">
             <span className="chip glass">
