@@ -1,86 +1,25 @@
-/* eslint-disable @next/next/no-html-link-for-pages -- "/" e os caminhos de /projeto, /jogo e /api são de outros projetos do domínio, fora do basePath do app */
-import { PontoPergunta } from "@/components/ponto-pergunta";
+import { PontoPerguntaLigacao } from "@/components/ponto-pergunta-ligacao";
 
 /**
- * Rodapé padrão de efer.online (modelo C, cartão de vidro). O span
- * data-ponto-ninho é onde o Ponto pousa quando o rodapé aparece.
+ * O rodapé é único para todo efer.online: o HTML vive em /partes/rodape.html no
+ * hub. Aqui o servidor emite só a diretiva SSI; o Nginx (ssi on nas rotas das
+ * páginas) troca a linha pelo rodapé antes de enviar. Em `next dev` ou sem o
+ * Nginx a diretiva fica como comentário HTML e o rodapé não aparece.
+ *
+ * Um comentário não existe em JSX, então vai em innerHTML de um wrapper
+ * `display: contents` via classe (a CSP não admite style inline). O conteúdo é constante e o Nginx o
+ * substitui depois do React, daí o suppressHydrationWarning: o React não
+ * compara nem reescreve o innerHTML de um elemento que não muda. No payload
+ * RSC embutido na página o "<" sai como <, então o SSI não o confunde
+ * com uma diretiva.
  */
+const DIRETIVA_RODAPE = '<!--# include virtual="/partes/rodape.html" -->';
+
 export function SiteFooter() {
   return (
-    <footer
-      className="fc-palco"
-      data-ponto="Rodapé do site: todos os projetos, o GitHub e um atalho para me perguntar qualquer coisa."
-      data-ponto-title="Rodapé"
-      data-ponto-hint="Pergunta no campo da direita."
-    >
-      <div className="fc-card glass">
-        <span className="fc-ponto" data-ponto-ninho aria-hidden="true" />
-        <div className="fc-head">
-          <div>
-            <h3>
-              efer<span className="marca-dot">.</span>online
-            </h3>
-            <p>Projetos open source, jogos e ferramentas que eu faço e mantenho.</p>
-          </div>
-          <div className="fc-status">
-            <span className="chip glass">
-              <span className="dot" />10 projetos no ar
-            </span>
-            <span className="chip glass">
-              <span className="dot" />5 open source
-            </span>
-            <a className="chip glass no-underline" href="/#infra-t">
-              Ver status
-            </a>
-          </div>
-        </div>
-        <div className="fc-grid">
-          <div className="ft-col">
-            <h4>Open source</h4>
-            <ul>
-              <li><a href="/projeto/brasil-dev-kit/">Brasil Dev Kit</a></li>
-              <li><a href="/projeto/brasil-tax-playground">Brasil Tax Playground</a></li>
-              <li><a href="/projeto/agent-orchestra/">Agent Orchestra</a></li>
-              <li><a href="/projeto/contraprova/">Contraprova</a></li>
-              <li><a href="/projeto/qr-livre/">QR Livre</a></li>
-            </ul>
-          </div>
-          <div className="ft-col">
-            <h4>Jogos e CS2</h4>
-            <ul>
-              <li>
-                <a href="/jogo/fdpsa/">FDP S/A</a>
-                <span className="tag">+18</span>
-              </li>
-              <li><a href="/jogo/cs2-life/">CS2 Life</a></li>
-              <li><a href="/projeto/revengy-cs2/">Revengy</a></li>
-            </ul>
-          </div>
-          <div className="ft-col">
-            <h4>Ferramentas</h4>
-            <ul>
-              <li><a href="/projeto/gerenciador-de-rede/">Gerenciador de Rede</a></li>
-              <li><a href="/api/brasil-dev-kit/">API pública</a></li>
-            </ul>
-          </div>
-          <div className="ft-col">
-            <h4>Site</h4>
-            <ul>
-              <li><a href="/">Início</a></li>
-              <li><a href="/#atualizacoes">Novidades</a></li>
-              <li><a href="/#contribuicoes">Contribuições</a></li>
-              <li><a href="https://github.com/Efer-Eder">GitHub</a></li>
-            </ul>
-          </div>
-          <PontoPergunta />
-        </div>
-        <div className="fc-base">
-          <span className="ft-legal">© 2026 Efer Eder · MIT · motor oficial da Receita Federal do Brasil (MIT), sem vínculo com o órgão</span>
-          <span className="ft-legal">
-            <a href="https://github.com/Efer-Eder">github.com/Efer-Eder</a> · <a href="#conteudo">Voltar ao topo</a>
-          </span>
-        </div>
-      </div>
-    </footer>
+    <>
+      <div className="rodape-ssi" suppressHydrationWarning dangerouslySetInnerHTML={{ __html: DIRETIVA_RODAPE }} />
+      <PontoPerguntaLigacao />
+    </>
   );
 }
